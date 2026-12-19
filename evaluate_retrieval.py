@@ -623,35 +623,6 @@ def evaluate_chat_model():
         for i in merged_texts_image_index:
             reset_texts_image_index.append(torch.tensor(map_new_index[i]))
 
-        """
-        test code:
-
-        images_emb = torch.cat(batch_images_emb_list)
-        events_emb = torch.cat(batch_events_emb_list)
-        texts_emb = torch.cat(batch_texts_emb_list)
-
-        image_index_list = set(texts_image_index)
-        new_image_index_list = [i for i in range(len(set(texts_image_index)))]
-        map_new_index = dict(zip(image_index_list, new_image_index_list))
-
-        reset_texts_image_index = []
-        for i in texts_image_index:
-            reset_texts_image_index.append(map_new_index[i])
-
-        scores_t_ev = texts_emb @ events_emb.t()
-
-        scores_im_ev = images_emb @ events_emb.t()
-
-        batch_size = len(batch_images_emb_list[0])
-
-        metrics = {}
-        recall_k_list=[5]
-
-        positive_pairs = torch.zeros_like(scores_t_ev, dtype=bool)
-        positive_pairs[torch.arange(len(scores_t_ev)), reset_texts_image_index]
-
-        """
-
         if torch.distributed.get_rank() == 0:
             # concatenate all embeddings
             images_emb = torch.cat(merged_images_emb)
@@ -671,7 +642,7 @@ def evaluate_chat_model():
 
             recall_k_list = [1, 5, 10, 20]
 
-            # construct a the positive pair matrix, which tells whether each text-image pair is a positive or not
+            # A positive pair links a caption to its original image after distributed gathering.
             positive_pairs = torch.zeros_like(scores_t_im, dtype=bool)
             positive_pairs[torch.arange(len(scores_t_im)), reset_texts_image_index] = True
             metrics = {}
@@ -701,7 +672,7 @@ def evaluate_chat_model():
                     .item()
                 )
 
-            # construct a the positive pair matrix, which tells whether each text-image pair is a positive or not
+            # A positive pair links a caption to its original image after distributed gathering.
             positive_pairs = torch.zeros_like(scores_t_ev, dtype=bool)
             positive_pairs[torch.arange(len(scores_t_ev)), reset_texts_image_index] = True
 
