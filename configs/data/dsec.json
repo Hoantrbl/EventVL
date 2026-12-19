@@ -1,0 +1,9 @@
+{
+  "dsec": {
+    "root": "data/",
+    "annotation": "data/DSEC/annotations/DSEC-26b-caption-train.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "length": 2173
+  }
+}

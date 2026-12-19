@@ -1,0 +1,9 @@
+{
+  "DVS-Human-video-caption": {
+    "root": "data/DVS-Human/output_videos",
+    "annotation": "data/DVS-Human/annotations/DVS-Human-26B-caption-train.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "length": 2630
+  }
+}

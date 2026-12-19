@@ -1,0 +1,11 @@
+{
+  "nimagenet": {
+    "train": "data/ImageNet/annotations/zero-shot-split/ImageNet-modify-caption-train.jsonl",
+    "val": "data/ImageNet/annotations/zero-shot-split/ImageNet-caption-val.jsonl"
+  },
+  "hardvs": {
+    "train": "data/HARDVS/annotations/zero-shot-split/HARDVS-caption-train.jsonl",
+    "val": "data/HARDVS/annotations/zero-shot-split/HARDVS-caption-val.jsonl"
+  },
+  "dsec": {"train": "data/DSEC/annotations/DSEC-26b-caption-train.jsonl"}
+}

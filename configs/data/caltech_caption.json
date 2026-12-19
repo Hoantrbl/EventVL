@@ -1,0 +1,9 @@
+{
+  "caltech-train-caption": {
+    "root": "data/Caltech/",
+    "annotation": "data/Caltech/annotation/Caltech101-26b-caption-train.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "length": 6967
+  }
+}

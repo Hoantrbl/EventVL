@@ -1,0 +1,23 @@
+{
+  "nimagenet-caption": {
+    "root": "data/",
+    "annotation": "annotations/few-shot/5-shot/nimagenet.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "weight": 0.6
+  },
+  "dsec": {
+    "root": "data/",
+    "annotation": "annotations/few-shot/5-shot/dsec.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "weight": 0.1
+  },
+  "HARDVS-caption": {
+    "root": "data/HARDVS",
+    "annotation": "annotations/few-shot/5-shot/hardvs.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "weight": 0.3
+  }
+}

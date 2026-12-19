@@ -1,0 +1,9 @@
+{
+  "nimagenet-caption": {
+    "root": "data/",
+    "annotation": "data/ImageNet/annotations/zero-shot-split/ImageNet-modify-caption-train.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "weight": 0.6
+  }
+}

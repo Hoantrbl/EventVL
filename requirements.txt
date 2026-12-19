@@ -1,0 +1,23 @@
+# Reference environment: Python 3.9 and CUDA 12.1. Install PyTorch first.
+torch==2.1.0
+torchvision==0.16.0
+transformers==4.37.0
+peft==0.11.1
+deepspeed==0.13.5
+accelerate==0.33.0
+timm==0.9.12
+lmdeploy==0.5.3
+decord==0.6.0
+numpy==1.26.4
+einops==0.6.1
+sentencepiece==0.1.99
+opencv-python==4.10.0.84
+pycocoevalcap==1.2
+pycocotools==2.0.8
+Pillow
+imageio
+matplotlib
+editdistance
+tqdm
+tensorboard
+packaging

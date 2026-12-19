@@ -1,0 +1,23 @@
+{
+  "HARDVS-QA": {
+    "root": "data/HARDVS",
+    "annotation": "annotations/qa/hardvs/train.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "weight": 0.3
+  },
+  "dsec-QA": {
+    "root": "data/",
+    "annotation": "annotations/qa/dsec/train.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "weight": 0.1
+  },
+  "nimagenet-QA": {
+    "root": "data/",
+    "annotation": "annotations/qa/nimagenet/train.jsonl",
+    "data_augment": false,
+    "repeat_time": 1,
+    "weight": 0.6
+  }
+}

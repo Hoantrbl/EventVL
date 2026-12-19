@@ -1,0 +1,4 @@
+{
+  "HARDVS-QA": "data/HARDVS/annotations/stage2_diag/HARDVS-caption-train-stage2-combined.jsonl",
+  "dsec-QA": "data/DSEC/annotations/DSEC-26b-caption-train-stage2.jsonl"
+}

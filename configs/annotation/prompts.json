@@ -1,0 +1,18 @@
+{
+  "nimagenet": [
+    "Describe the main object, its appearance and its surroundings in one sentence.",
+    "Give a concise caption identifying the visible object and its distinctive features."
+  ],
+  "ncaltech101": [
+    "Describe the object and its visible shape in one sentence.",
+    "Identify the subject and describe the scene briefly."
+  ],
+  "hardvs": [
+    "Describe the person's action, posture and interaction with objects in one sentence.",
+    "Summarize the visible motion in chronological order in a short caption."
+  ],
+  "dsec": [
+    "Describe the road, moving agents and traffic conditions as the vehicle progresses.",
+    "Summarize the driving scene and changes in relative motion, including visible obstacles."
+  ]
+}
