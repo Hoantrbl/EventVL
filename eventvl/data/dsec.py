@@ -1,3 +1,5 @@
+"""Load synchronized driving sequences from ordered DSEC frame lists."""
+
 import gc
 import json
 import logging

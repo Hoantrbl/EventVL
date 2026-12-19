@@ -19,6 +19,7 @@ if (( batch % (gpus * per_device) )); then
   echo "BATCH_SIZE must be divisible by GPUS * PER_DEVICE_BATCH_SIZE." >&2
   exit 2
 fi
+# Stage 1 and few-shot runs initialize the event encoder from the image encoder.
 model=pretrained/InternVL2-2B
 freeze_llm=True
 freeze_event=False
@@ -26,6 +27,7 @@ init_event=True
 epochs=1
 context=4096
 if [[ "$stage" == stage2 ]]; then
+  # Preserve the learned event encoder while tuning the decoder.
   model=work_dirs/EventVL/stage1
   context=8192
   freeze_llm=False

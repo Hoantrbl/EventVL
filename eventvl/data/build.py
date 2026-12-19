@@ -1,3 +1,5 @@
+"""Build the datasets and sampling weights selected by a training manifest."""
+
 import json
 import logging
 import math

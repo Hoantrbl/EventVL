@@ -16,3 +16,9 @@ results*
 *.safetensors
 .env
 /annotations/
+
+# Downloaded release assets and extracted metadata
+/EventVL-*.zip
+/SHA256SUMS*
+/DATA_CARD.md
+/counts.json

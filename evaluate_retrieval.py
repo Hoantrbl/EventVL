@@ -639,9 +639,9 @@ def evaluate_chat_model():
             reset_texts_image_index.append(map_new_index[i])
 
         scores_t_ev = texts_emb @ events_emb.t()
-        
+
         scores_im_ev = images_emb @ events_emb.t()
-        
+
         batch_size = len(batch_images_emb_list[0])
 
         metrics = {}

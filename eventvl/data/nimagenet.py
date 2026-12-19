@@ -1,3 +1,5 @@
+"""Load paired RGB images and structured N-ImageNet event streams."""
+
 import gc
 import json
 import logging

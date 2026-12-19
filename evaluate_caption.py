@@ -1,3 +1,5 @@
+"""Evaluate caption generation on fixed splits or verified few-shot complements."""
+
 import argparse
 import itertools
 import json

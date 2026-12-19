@@ -1,3 +1,5 @@
+"""Load HARDVS action clips from paired RGB and event directories."""
+
 import gc
 import json
 import logging

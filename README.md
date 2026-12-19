@@ -23,7 +23,14 @@
   <a href="#citation">Citation</a>
 </p>
 
-EventVL describes event streams and answers questions about them. It uses an event encoder initialized from InternViT, a paired image encoder, and an InternLM2 text decoder. The two inference modes use event features alone or the average of corresponding event and image features.
+EventVL generates captions and answers questions about event streams. At inference time, it can use events alone or combine events with synchronized RGB frames.
+
+| Goal | Start here |
+| --- | --- |
+| Run a captioning benchmark with an EventVL checkpoint | [Evaluation](#evaluation) |
+| Train from InternVL2-2B | [Setup](#setup) · [Data](#data) · [Training](#training) |
+| Generate or review annotations | [Annotation guide](ANNOTATIONS.md) |
+| Trace the paper equations in code | [Method](#method) · [Implementation notes](IMPLEMENTATION.md) |
 
 ## Method
 
@@ -36,11 +43,14 @@ EventVL describes event streams and answers questions about them. It uses an eve
 
 See [implementation notes](IMPLEMENTATION.md) for choices that affect comparisons with the paper.
 
-## Environment
+## Setup
 
-Run commands from the repository root. The reference environment uses Python 3.9, PyTorch 2.1.0 with CUDA 12.1, Transformers 4.37.0 and DeepSpeed 0.13.5. Use a Linux CUDA environment for training.
+Use Linux with Python 3.9 and CUDA 12.1. Run the following commands in a fresh environment.
 
 ```bash
+git clone https://github.com/Hoantrbl/EventVL.git
+cd EventVL
+
 python -m pip install torch==2.1.0 torchvision==0.16.0 --index-url https://download.pytorch.org/whl/cu121
 python -m pip install -r requirements.txt
 python -m pip install flash-attn==2.6.3 --no-build-isolation
@@ -50,48 +60,84 @@ Use a trusted local InternVL2-2B checkpoint at `pretrained/InternVL2-2B`. This c
 
 ## Data
 
-Download the [cleaned annotations](https://github.com/Hoantrbl/EventVL/releases/download/v1.0.0/EventVL-annotations-clean-v1.zip) and [SHA256 checksums](https://github.com/Hoantrbl/EventVL/releases/download/v1.0.0/SHA256SUMS.txt) from the [v1.0.0 release](https://github.com/Hoantrbl/EventVL/releases/tag/v1.0.0). Extract the main archive beside the repository so its `EventVL/` directory merges into a fresh checkout. Read `DATA_CARD.md` before use. Media and model weights are obtained separately.
+### Release files
 
-The cleaned release changes the original training selections and evaluation references. Report results for this version separately. The optional [QA supplement](https://github.com/Hoantrbl/EventVL/releases/download/v1.0.0/EventVL-QA-supplement-v1.zip) contains shorter dialogues. Keep it separate from the fixed 20-pair training inputs.
+| File | Contents |
+| --- | --- |
+| [Clean annotations](https://github.com/Hoantrbl/EventVL/releases/download/v1.0.0/EventVL-annotations-clean-v1.zip) · 97 MB | Captions, full 20-pair dialogues, evaluation references and few-shot splits |
+| [Optional QA supplement](https://github.com/Hoantrbl/EventVL/releases/download/v1.0.0/EventVL-QA-supplement-v1.zip) · 0.96 MB | Shorter dialogues for separate use. Keep them out of the fixed-length training loader. |
+| [SHA256SUMS.txt](https://github.com/Hoantrbl/EventVL/releases/download/v1.0.0/SHA256SUMS.txt) | Checksums for both archives |
 
-[Stage 1](configs/data/stage1.json) uses EventVL-Base captions. [Stage 2](configs/data/stage2.json) uses EventVL-QA. Adjust the manifest paths to match local storage. JSONL media paths must resolve from the project root or be absolute. Each training record contains a conversation with alternating human and assistant turns stored as `from` and `value`, using roles `human` and `gpt`.
-
-- N-ImageNet uses an RGB `image` and an `event` NPZ containing structured `event_data` with x, y, t and p fields.
-- HARDVS uses two directories in `video` and `event`. DSEC uses ordered lists of paired paths.
-- N-Caltech101 uses a paired image and a five-byte event stream for transfer evaluation.
-
-Stage 2 uses 10 question-answer pairs per N-ImageNet record and 20 per HARDVS or DSEC record. The loader removes an optional leading caption pair before tokenization.
-
-The annotation archive includes a reconstructed HARDVS subset and a larger cleaned set. Use the default stage 2 manifest for the subset or `configs/data/stage2-full.json` for all retained dialogues. Prepare reviewed N-ImageNet QA annotations before stage 2 using the annotation guide. Do not substitute caption-only records. Use `--all` to inspect every annotation and `--media` to check media paths.
+To install the main archive in a fresh checkout, run these commands from the repository root.
 
 ```bash
-python scripts/check_data.py configs/data/stage1.json
-python scripts/check_data.py configs/data/stage2.json
+release=https://github.com/Hoantrbl/EventVL/releases/download/v1.0.0
+archive=EventVL-annotations-clean-v1.zip
+curl -fLO "$release/$archive"
+curl -fLO "$release/SHA256SUMS.txt"
+grep -F "  $archive" SHA256SUMS.txt | sha256sum -c -
+unzip -n "$archive" -d ..
+python scripts/audit_annotations.py .
 ```
+
+Read the extracted `DATA_CARD.md` before use. Cleaning changed the training selections and evaluation references. Report results for this version separately from the original benchmark.
+
+### Media and supervision
+
+Obtain the underlying media separately. Paths in the JSONL files resolve from the repository root.
+
+| Dataset | Expected media | Role |
+| --- | --- | --- |
+| N-ImageNet | RGB image and NPZ with structured `event_data` fields `x, y, t, p` | Captions and QA |
+| HARDVS | Paired RGB and event frame directories | Captions and QA |
+| DSEC | Ordered lists of paired frame paths | Captions and QA |
+| N-Caltech101 | Image and five-byte binary event stream | Transfer evaluation |
+
+**Before stage 2**, prepare reviewed [N-ImageNet QA dialogues](ANNOTATIONS.md#generate-and-review) with 10 pairs each. The included input indices are for annotation preparation. HARDVS and DSEC use 20 pairs per dialogue.
 
 ## Training
 
-See the [annotation and two-stage training guide](ANNOTATIONS.md) for teacher generation, review, category splits, portable export and checkpoint handoff.
+| Stage | Supervision | Trainable module | Starting checkpoint |
+| --- | --- | --- | --- |
+| [1](configs/data/stage1.json) | EventVL-Base captions | Event encoder | `pretrained/InternVL2-2B` |
+| [2](configs/data/stage2.json) | EventVL-QA dialogues | Text decoder | `work_dirs/EventVL/stage1` |
+
+The image encoder and projector stay frozen throughout. The launcher defaults to eight GPUs, two samples per GPU and 32 accumulation steps.
 
 ```bash
+# Preview both commands without training.
 DRY_RUN=1 bash scripts/train_two_stage.sh
-bash scripts/train.sh stage1
-bash scripts/train.sh stage2
-bash scripts/train.sh 5-shot
+
+# With both datasets ready, run the two stages in sequence.
+bash scripts/train_two_stage.sh
 ```
 
-Stage 1 trains the event encoder. Stage 2 loads `work_dirs/EventVL/stage1` and trains the text decoder. The few-shot recipes use 1, 5, 10, 15 or 20 examples per category or DSEC scene for three epochs, reserving at least one example per group for evaluation. Use `MODEL_PATH`, `META_PATH` and `OUTPUT_DIR` for alternative inputs or separate runs. The default launcher uses 8 GPUs, 2 samples per GPU and an effective batch size of 512. Set `GPUS`, `PER_DEVICE_BATCH_SIZE`, `BATCH_SIZE` and `CUDA_VISIBLE_DEVICES` as needed.
+To run a single stage, use `bash scripts/train.sh stage1` or `bash scripts/train.sh stage2`. The default second stage uses the reconstructed HARDVS subset. See the [training guide](ANNOTATIONS.md#two-stage-training) for alternate manifests and checkpoint paths.
 
-## Inference and evaluation
+### Few-shot training
+
+Run `bash scripts/train.sh 5-shot` for a three-epoch run. Available settings are 1, 5, 10, 15 and 20 shots. Evaluation checks the training split hashes and uses held-out media. See [split details](ANNOTATIONS.md#few-shot-splits).
+
+## Evaluation
+
+Use a trained EventVL checkpoint and the corresponding media. Caption scoring requires Java for METEOR. Event-only inference is the default. Pass `--with-image` for paired input.
 
 ```bash
-torchrun --nproc_per_node=1 evaluate_caption.py --checkpoint work_dirs/EventVL/stage1 --datasets imagenet --wo-im
-torchrun --nproc_per_node=1 evaluate_caption.py --checkpoint work_dirs/EventVL/stage1 --datasets Hardvs --with-image
-torchrun --nproc_per_node=1 evaluate_caption.py --checkpoint work_dirs/EventVL/5-shot --datasets imagenet,Hardvs,dsec
-python evaluate_vqa.py --checkpoint work_dirs/EventVL/stage2 --dataset nimagenet --annotation annotations/qa/nimagenet/val.jsonl --output results/qa.jsonl
+# Event-only captioning
+torchrun --nproc_per_node=1 evaluate_caption.py \
+  --checkpoint work_dirs/EventVL/stage1 --datasets imagenet
+
+# Paired captioning
+torchrun --nproc_per_node=1 evaluate_caption.py \
+  --checkpoint work_dirs/EventVL/stage1 --datasets Hardvs --with-image
+
+# Export held-out QA predictions
+python evaluate_vqa.py --checkpoint work_dirs/EventVL/stage2 \
+  --dataset hardvs --annotation annotations/table1/hardvs/val.jsonl \
+  --output results/qa.jsonl
 ```
 
-Event-only inference is the default and does not open RGB files. Use `--with-image` to fuse paired views. The caption evaluator uses the paths in [evaluate_caption.py](evaluate_caption.py) and requires COCO evaluation dependencies, including Java for METEOR. For QA, provide a held-out N-ImageNet or HARDVS JSONL with media fields and either question/answer fields or paired conversation turns. The exporter writes predictions and reference answers locally. See [QA scoring](ANNOTATIONS.md#qa-scoring) for the separate 1–5 evaluation step.
+For few-shot captioning, use `--checkpoint work_dirs/EventVL/5-shot --datasets imagenet,Hardvs,dsec`. QA export writes local predictions and references. [QA scoring](ANNOTATIONS.md#qa-scoring) is a separate step.
 
 ## Checks
 

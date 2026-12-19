@@ -1,3 +1,5 @@
+"""Decode N-Caltech101 binary events and prepare paired spatial views."""
+
 import gc
 import json
 import logging
